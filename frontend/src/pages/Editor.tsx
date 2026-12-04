@@ -63,6 +63,16 @@ const ExcalidrawEditor: React.FC = () => {
     editorAutoHide,
   );
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isOutlineOpen, setIsOutlineOpen] = useState(false);
+  const [outlineRevision, setOutlineRevision] = useState(0);
+  useEffect(() => {
+    if (!isOutlineOpen) return;
+    setOutlineRevision((n) => n + 1);
+    const timer = window.setInterval(() => {
+      setOutlineRevision((n) => n + 1);
+    }, 800);
+    return () => window.clearInterval(timer);
+  }, [isOutlineOpen]);
   const [langCode, setLangCode] = usePreference(
     "language",
     getInitialLangCode(),
@@ -416,15 +426,20 @@ const ExcalidrawEditor: React.FC = () => {
         onShareOpen={() => setIsShareOpen(true)}
         isShareOpen={isShareOpen}
         onCloseShare={() => setIsShareOpen(false)}
+        isOutlineOpen={isOutlineOpen}
+        onToggleOutline={() => setIsOutlineOpen((prev) => !prev)}
         onHistoryOpen={() => setIsHistoryOpen(true)}
         onToggleAutoHide={handleToggleAutoHide}
         onToggleTheme={toggleTheme}
       />
       <EditorDialogs
         drawingId={id}
+        excalidrawAPI={excalidrawAPI}
         historyButtonRef={historyButtonRef}
         getCurrentVersion={() => currentDrawingVersionRef.current}
         isHistoryOpen={isHistoryOpen}
+        isOutlineOpen={isOutlineOpen}
+        outlineRevision={outlineRevision}
         onPreviewHistory={setHistoryPreview}
         onRestoreSnapshot={(snapshotId) =>
           runHistoryRestore(
@@ -434,6 +449,7 @@ const ExcalidrawEditor: React.FC = () => {
           )
         }
         onCloseHistory={() => setIsHistoryOpen(false)}
+        onCloseOutline={() => setIsOutlineOpen(false)}
       />
     </>
   );
