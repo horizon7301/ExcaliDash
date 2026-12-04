@@ -7,12 +7,14 @@ import {
   ChevronDown,
   ChevronUp,
   CloudOff,
+  Command,
   Download,
   History,
   Loader2,
   Share2,
 } from "lucide-react";
 import clsx from "clsx";
+import { openCommandPalette } from "../../utils/commandPaletteEvents";
 import { Toaster } from "sonner";
 import { LanguageSelector } from "../../components/LanguageSelector";
 import { InlineEditInput } from "../../components/InlineEditInput";
@@ -244,6 +246,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Read-only
           </span>
         ) : null}
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors"
+          title="Open Command Palette (Ctrl+K / ⌘K)"
+          aria-label="Open Command Palette"
+        >
+          <Command size={14} />
+          <span className="hidden sm:inline">⌘K</span>
+        </button>
         {canEdit && id ? (
           <button
             ref={historyButtonRef}
