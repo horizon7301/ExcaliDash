@@ -11,6 +11,7 @@ import {
   History,
   Loader2,
   Share2,
+  Sparkles,
 } from "lucide-react";
 import clsx from "clsx";
 import { Toaster } from "sonner";
@@ -71,6 +72,8 @@ type EditorViewProps = {
   onShareOpen: () => void;
   isShareOpen: boolean;
   onCloseShare: () => void;
+  isQuickInsertOpen?: boolean;
+  onQuickInsertOpen?: () => void;
   onHistoryOpen: () => void;
   onToggleAutoHide: () => void;
   onToggleTheme: () => void;
@@ -172,6 +175,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onShareOpen,
   isShareOpen,
   onCloseShare,
+  isQuickInsertOpen = false,
+  onQuickInsertOpen,
   onHistoryOpen,
   onToggleAutoHide,
   onToggleTheme,
@@ -183,13 +188,27 @@ export const EditorView: React.FC<EditorViewProps> = ({
         event.preventDefault();
         event.stopPropagation();
         onToggleTheme();
+      } else if (
+        canEdit &&
+        id &&
+        onQuickInsertOpen &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.code === "KeyI"
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        onQuickInsertOpen();
       }
     }}
   >
     <header
       className={clsx(
         "h-16 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800 flex items-center px-4 justify-between z-10 fixed top-0 left-0 right-0 transition-all duration-300",
-        isHeaderVisible || isShareOpen ? "translate-y-0" : "-translate-y-full",
+        isHeaderVisible || isShareOpen || isQuickInsertOpen
+          ? "translate-y-0"
+          : "-translate-y-full",
       )}
     >
       <div className="flex items-center gap-4">
@@ -243,6 +262,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
           <span className="text-xs font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
             Read-only
           </span>
+        ) : null}
+        {canEdit && id && onQuickInsertOpen ? (
+          <button
+            type="button"
+            onClick={onQuickInsertOpen}
+            className="flex items-center gap-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/60 transition-colors"
+            title="Quick Insert shape or Mermaid diagram (Alt+I)"
+            aria-label="Quick Insert shape or diagram"
+          >
+            <Sparkles size={15} />
+            <span>Quick Insert</span>
+          </button>
         ) : null}
         {canEdit && id ? (
           <button
